@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Encontre um imóvel com a curadoria próxima e personalizada da Luma Imóveis.">
+  <title>Luma Imóveis — seu próximo capítulo começa aqui</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #173a30;
+      --muted: #747a75;
+      --paper: #ffffff;
+      --white: #ffffff;
+      --lime: #c9ad72;
+      --orange: #b08d4e;
+      --line: #d7c49b;
+      --radius: 2px;
+      font-family: "DM Sans", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+    .topbar {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font: 600 25px "Cormorant Garamond", serif; letter-spacing: .3px; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--orange); color: var(--orange); font-size: 19px; }
+    .nav { display: flex; align-items: center; gap: 36px; color: #55594f; font-size: 12px; letter-spacing: .7px; text-transform: uppercase; }
+    .nav a:hover, .text-link:hover { color: var(--orange); }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 3px;
+      background: var(--ink);
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .35px;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+    .button:hover { transform: translateY(-2px); background: #285044; }
+    .button-light { background: var(--white); color: var(--ink); }
+    .button-light:hover { background: var(--lime); color: var(--ink); }
+    .menu-toggle { display: none; border: 0; background: transparent; font-size: 25px; cursor: pointer; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: 630px;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      overflow: hidden;
+      padding: 58px;
+      border-radius: 4px;
+      background: #d8d6c9;
+      isolation: isolate;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(19, 53, 43, .9) 0%, rgba(19, 53, 43, .66) 46%, rgba(19, 53, 43, .12) 100%), url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85") center 55% / cover;
+      content: "";
+    }
+    .hero-copy { max-width: 555px; color: white; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 20px; font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+    .eyebrow::before { width: 18px; height: 1px; background: var(--lime); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: "Cormorant Garamond", serif; font-weight: 500; }
+    h1 { max-width: 570px; margin-bottom: 18px; font-size: clamp(58px, 6.2vw, 86px); line-height: .96; letter-spacing: -1.7px; }
+    .hero-copy > p:not(.eyebrow) { max-width: 435px; margin-bottom: 28px; color: #eeeee7; font-size: 16px; line-height: 1.7; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-actions .button:last-child { background: var(--lime); color: var(--ink); }
+    .hero-actions .button:last-child:hover { background: #d8c29b; }
+    .hero-note { position: absolute; right: 34px; bottom: 30px; color: white; font-size: 12px; text-shadow: 0 1px 5px #222; }
+    .search-card {
+      position: absolute;
+      right: 5%;
+      bottom: 42px;
+      display: grid;
+      width: min(660px, 63%);
+      grid-template-columns: 1fr 1fr 1fr auto;
+      align-items: end;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: var(--white);
+      box-shadow: 0 14px 40px #171a1526;
+    }
+    .search-field { display: grid; gap: 7px; padding: 0 10px; }
+    .search-field label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .search-field select { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 600; }
+    .search-card .button { min-height: 45px; padding-inline: 16px; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 56px 8px; border-bottom: 1px solid var(--line); }
+    .stat { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .stat strong { font: 500 31px "Cormorant Garamond", serif; letter-spacing: -.5px; }
+    .stat span { max-width: 120px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    section.content-section { padding-block: 88px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .section-heading .eyebrow { margin-bottom: 10px; color: #666b5c; }
+    .section-heading .eyebrow::before { background: var(--orange); }
+    h2 { margin-bottom: 0; font-size: clamp(38px, 4.2vw, 54px); line-height: 1; letter-spacing: -.8px; }
+    .text-link { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+    .properties-status { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+    .property-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .property-card { overflow: hidden; border: 0; border-radius: 0; background: transparent; }
+    .property-photo { position: relative; height: 285px; overflow: hidden; outline: 1px solid var(--line); outline-offset: -1px; background: #dedbd1; }
+    .property-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
+    .property-card:hover .property-photo img { transform: scale(1.04); }
+    .tag { position: absolute; top: 14px; left: 14px; padding: 8px 10px; background: var(--white); color: var(--ink); font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .heart { position: absolute; top: 12px; right: 13px; display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50%; background: #fffefaed; font-size: 18px; }
+    .property-info { padding: 17px 0 16px; border-bottom: 1px solid var(--line); }
+    .property-info h3 { margin-bottom: 4px; font-size: 25px; letter-spacing: -.2px; }
+    .location { margin-bottom: 16px; color: var(--muted); font-size: 13px; }
+    .features { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 17px; border-bottom: 1px solid var(--line); color: #5e6259; font-size: 12px; }
+    .price-row { display: flex; align-items: end; justify-content: space-between; gap: 8px; padding-top: 15px; }
+    .price { font: 600 21px "Cormorant Garamond", serif; letter-spacing: 0; }
+    .price small { display: block; margin-bottom: 4px; color: var(--muted); font: 500 10px "DM Sans", sans-serif; letter-spacing: 0; }
+    .details-link { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+
+    .feature-band {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 380px;
+      overflow: hidden;
+      border-radius: 4px;
+      border: 1px solid var(--orange);
+      background: #173a30;
+      color: #ffffff;
+    }
+    .feature-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 52px; }
+    .feature-copy .eyebrow { color: #e2d2ae; }
+    .feature-copy .eyebrow::before { background: var(--lime); }
+    .feature-copy h2 { max-width: 440px; margin-bottom: 15px; }
+    .feature-copy p:not(.eyebrow) { max-width: 420px; margin-bottom: 24px; color: #d3ddd8; line-height: 1.7; }
+    .feature-copy .button { background: var(--lime); color: var(--ink); }
+    .feature-copy .button:hover { background: #d8c29b; }
+    .feature-image { min-height: 380px; background: url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85") center / cover; }
+
+    .agent-section { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: clamp(42px, 8vw, 100px); }
+    .agent-portrait { position: relative; max-width: 460px; padding: 11px; border: 1px solid var(--orange); }
+    .agent-portrait img { width: 100%; height: 520px; object-fit: cover; object-position: center 35%; }
+    .portrait-note { position: absolute; right: 22px; bottom: 22px; padding: 10px 13px; border: 1px solid var(--orange); background: #173a30ed; color: white; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .agent-copy .eyebrow::before { background: var(--orange); }
+    .agent-copy h2 { max-width: 500px; margin-bottom: 20px; font-size: clamp(44px, 5vw, 64px); }
+    .agent-copy h2 span { color: var(--orange); }
+    .agent-copy > p:not(.eyebrow) { max-width: 500px; color: var(--muted); line-height: 1.9; }
+    .agent-signature { display: grid; gap: 5px; margin: 28px 0; padding-top: 18px; border-top: 1px solid var(--line); }
+    .agent-signature strong { font: 600 23px "Cormorant Garamond", serif; }
+    .agent-signature span { color: var(--muted); font-size: 11px; letter-spacing: .5px; }
+
+    .contact-section { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .contact-copy .eyebrow::before { background: var(--orange); }
+    .contact-copy h2 { margin-bottom: 16px; }
+    .contact-copy > p:not(.eyebrow) { max-width: 430px; color: var(--muted); line-height: 1.7; }
+    .contact-box { padding: 30px; border: 1px solid var(--orange); border-radius: 2px; background: var(--white); }
+    .contact-box h3 { margin-bottom: 18px; font-size: 27px; }
+    .form-grid { display: grid; gap: 13px; }
+    .form-grid label { display: grid; gap: 7px; color: #595d54; font-size: 12px; font-weight: 700; }
+    .form-grid input, .form-grid select { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink); }
+    .form-grid input:focus, .form-grid select:focus { outline: 2px solid #c9ab78; outline-offset: 1px; }
+    .form-grid .button { margin-top: 5px; }
+    .form-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+    footer { padding-block: 26px; border-top: 1px solid var(--line); }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 12px; }
+    .footer-brand { color: var(--ink); font-size: 20px; }
+
+    @media (max-width: 850px) {
+      .hero { min-height: 650px; grid-template-columns: 1fr; align-items: start; padding: 45px 34px; }
+      .hero::before { background-image: linear-gradient(90deg, rgba(19, 53, 43, .9), rgba(19, 53, 43, .3)), url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85"); }
+      .search-card { right: 24px; bottom: 26px; left: 24px; width: auto; grid-template-columns: 1fr 1fr; }
+      .search-card .button { grid-column: span 2; }
+      .property-grid { grid-template-columns: repeat(2, 1fr); }
+      .property-card:last-child { display: none; }
+      .feature-copy { padding: 36px; }
+      .agent-section { gap: 32px; }
+      .agent-portrait img { height: 430px; }
+      .contact-section { gap: 32px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 32px, 480px); }
+      .topbar { min-height: 72px; }
+      .brand { font-size: 21px; }
+      .menu-toggle { display: block; margin-left: auto; }
+      .topbar > .button { display: none; }
+      .nav { position: absolute; z-index: 3; top: 66px; right: 16px; left: 16px; display: none; align-items: stretch; gap: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); box-shadow: 0 12px 28px #20231d14; }
+      .nav.open { display: grid; }
+      .nav a { padding: 13px 4px; border-bottom: 1px solid var(--line); }
+      .nav a:last-child { border-bottom: 0; }
+      .hero { min-height: 690px; padding: 35px 22px; border-radius: 4px; }
+      h1 { font-size: 54px; letter-spacing: -1px; }
+      .hero-copy > p:not(.eyebrow) { font-size: 14px; }
+      .hero-note { right: 20px; bottom: 10px; font-size: 10px; }
+      .search-card { right: 14px; bottom: 36px; left: 14px; gap: 12px 6px; padding: 12px 8px; }
+      .search-field { padding-inline: 7px; }
+      .search-field select { font-size: 12px; }
+      .stats { gap: 7px; padding: 30px 0; }
+      .stat { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .stat strong { font-size: 22px; }
+      .stat span { font-size: 10px; }
+      section.content-section { padding-block: 60px; }
+      .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .property-grid { grid-template-columns: 1fr; }
+      .property-card:last-child { display: block; }
+      .property-photo { height: 220px; }
+      .feature-band { grid-template-columns: 1fr; }
+      .feature-copy { padding: 32px 24px; }
+      .feature-image { min-height: 230px; }
+      .agent-section { grid-template-columns: 1fr; gap: 30px; }
+      .agent-portrait { max-width: none; }
+      .agent-portrait img { height: 400px; }
+      .agent-copy h2 { font-size: 48px; }
+      .contact-section { grid-template-columns: 1fr; gap: 24px; }
+      .contact-box { padding: 22px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="Luma Imóveis, início"><span class="brand-mark">⌂</span>luma<span style="font-weight:500">.</span></a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="#imoveis">Imóveis</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <a class="button" href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Seu próximo capítulo começa aqui</p>
+          <h1 id="hero-title">Um lugar com a sua cara.</h1>
+          <p>Mais do que encontrar um imóvel, encontre o cenário perfeito para a vida que você quer viver.</p>
+          <div class="hero-actions">
+            <a class="button button-light" href="#imoveis">Explorar imóveis <span aria-hidden="true">↓</span></a>
+            <a class="button" href="#contato">Encontrar meu lugar <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <form class="search-card" action="#imoveis" method="get" aria-label="Buscar imóveis">
+          <div class="search-field">
+            <label for="tipo">Eu quero</label>
+            <select id="tipo" name="tipo">
+              <option value="comprar">Comprar</option>
+              <option value="alugar">Alugar</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label for="categoria">Tipo de imóvel</label>
+            <select id="categoria" name="categoria">
+              <option value="qualquer">Qualquer tipo</option>
+              <option value="apartamento">Apartamento</option>
+              <option value="casa">Casa</option>
+              <option value="cobertura">Cobertura</option>
+            </select>
+          </div>
+          <div class="search-field">
+            <label for="regiao">Região</label>
+            <select id="regiao" name="regiao">
+              <option value="todas">Todas as regiões</option>
+              <option value="pinheiros">Pinheiros</option>
+              <option value="vila-madalena">Vila Madalena</option>
+              <option value="moema">Moema</option>
+            </select>
+          </div>
+          <button class="button" type="submit">Buscar <span aria-hidden="true">⌕</span></button>
+        </form>
+        <span class="hero-note">Imagem ilustrativa</span>
+      </section>
+
+      <div class="stats" aria-label="Nossos números">
+        <div class="stat"><strong>+12 anos</strong><span>conectando pessoas e lugares</span></div>
+        <div class="stat"><strong>4,9/5</strong><span>avaliação de quem já encontrou seu lar</span></div>
+        <div class="stat"><strong>100%</strong><span>atendimento próximo, do início ao fim</span></div>
+      </div>
+
+      <section class="content-section" id="imoveis" aria-labelledby="properties-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Uma seleção especial</p>
+            <h2 id="properties-title">Lugares para se apaixonar.</h2>
+          </div>
+        </div>
+        <p class="properties-status" id="properties-status" aria-live="polite" hidden></p>
+        <div class="property-grid">
+          <article class="property-card">
+            <div class="property-photo">
+              <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=82" alt="Sala iluminada com janelas amplas e decoração contemporânea" loading="lazy">
+              <span class="tag">Destaque</span><span class="heart" aria-hidden="true">♡</span>
+            </div>
+            <div class="property-info">
+              <h3>Apartamento com luz de sobra</h3>
+              <p class="location">Pinheiros · São Paulo, SP</p>
+              <div class="features"><span>⌂ 128 m²</span><span>▤ 3 quartos</span><span>▱ 2 vagas</span></div>
+              <div class="price-row"><span class="price"><small>A partir de</small>R$ 1.280.000</span><a class="details-link" href="#contato">Saiba mais ↗</a></div>
+            </div>
+          </article>
+          <article class="property-card">
+            <div class="property-photo">
+              <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=900&q=82" alt="Casa moderna com jardim e varanda" loading="lazy">
+              <span class="tag">Novo</span><span class="heart" aria-hidden="true">♡</span>
+            </div>
+            <div class="property-info">
+              <h3>Casa para viver lá fora</h3>
+              <p class="location">Alto de Pinheiros · São Paulo, SP</p>
+              <div class="features"><span>⌂ 210 m²</span><span>▤ 4 quartos</span><span>▱ 3 vagas</span></div>
+              <div class="price-row"><span class="price"><small>A partir de</small>R$ 2.450.000</span><a class="details-link" href="#contato">Saiba mais ↗</a></div>
+            </div>
+          </article>
+          <article class="property-card">
+            <div class="property-photo">
+              <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=82" alt="Cobertura elegante com sala integrada e vista urbana" loading="lazy">
+              <span class="tag">Visita virtual</span><span class="heart" aria-hidden="true">♡</span>
+            </div>
+            <div class="property-info">
+              <h3>Cobertura com vista aberta</h3>
+              <p class="location">Vila Madalena · São Paulo, SP</p>
+              <div class="features"><span>⌂ 176 m²</span><span>▤ 3 quartos</span><span>▱ 2 vagas</span></div>
+              <div class="price-row"><span class="price"><small>A partir de</small>R$ 1.890.000</span><a class="details-link" href="#contato">Saiba mais ↗</a></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="content-section agent-section" id="sobre" aria-labelledby="agent-title">
+        <div class="agent-portrait">
+          <img src="aline.jpg" alt="Aline de Assis Cavalcante, corretora de imóveis" loading="lazy">
+          <span class="portrait-note">Corretora de imóveis</span>
+        </div>
+        <div class="agent-copy">
+          <p class="eyebrow">A corretora por trás da Luma</p>
+          <h2 id="agent-title">Prazer, sou <span>Aline.</span></h2>
+          <p>Sou corretora de imóveis e ajudo pessoas a encontrarem um lugar que combine com seu momento e seus planos. Acredito que uma boa escolha começa com escuta, confiança e atenção ao que realmente importa para cada pessoa.</p>
+          <p>Acompanho cada etapa com transparência e cuidado, para que você se sinta segura ao encontrar seu próximo endereço.</p>
+          <div class="agent-signature">
+            <strong>Aline de Assis Cavalcante</strong>
+            <span>Corretora de imóveis · CRECI [inserir registro]</span>
+          </div>
+          <a class="button" href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="feature-band" aria-labelledby="feature-title">
+        <div class="feature-copy">
+          <p class="eyebrow">Do seu jeito, no seu tempo</p>
+          <h2 id="feature-title">A busca pode ser leve. De verdade.</h2>
+          <p>Com escuta atenta e conhecimento de cada bairro, nosso corretor acompanha você em cada escolha — sem pressão, com transparência.</p>
+          <a class="button" href="#contato">Conheça nosso jeito <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="feature-image" role="img" aria-label="Interior acolhedor de um imóvel com sala e cozinha integradas"></div>
+      </section>
+
+      <section class="content-section contact-section" id="contato" aria-labelledby="contact-title">
+        <div class="contact-copy">
+          <p class="eyebrow">Vamos achar juntos</p>
+          <h2 id="contact-title">Seu próximo capítulo começa com uma conversa.</h2>
+          <p>Conte um pouco do que você procura. A gente prepara uma seleção de imóveis que combina com a sua vida.</p>
+        </div>
+        <div class="contact-box">
+          <h3>O que você está buscando?</h3>
+          <form class="form-grid" id="contact-form">
+            <label for="nome">Seu nome
+              <input id="nome" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required>
+            </label>
+            <label for="email">Seu e-mail
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com" required>
+            </label>
+            <label for="interesse">Quero
+              <select id="interesse" name="interesse">
+                <option>Comprar um imóvel</option>
+                <option>Alugar um imóvel</option>
+                <option>Anunciar meu imóvel</option>
+              </select>
+            </label>
+            <button class="button" type="submit">Enviar meu interesse <span aria-hidden="true">↗</span></button>
+          </form>
+          <p class="form-note">Ao enviar, seu aplicativo de e-mail será aberto para concluir o contato.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand footer-brand" href="#"><span class="brand-mark">⌂</span>luma<span style="font-weight:500">.</span></a>
+      <span>© <span id="year"></span> Luma Imóveis. Feito para encontrar seu lugar.</span>
+      <span>São Paulo, SP · CRECI: [inserir registro]</span>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://kxrafinkussuywxwztxt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_JoMEC5aUtbK72yceQ7icuQ_1mmylAXy";
+    const supabaseClient = SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const menuButton = document.querySelector(".menu-toggle");
+    const navigation = document.querySelector(".nav");
+    const propertiesStatus = document.querySelector("#properties-status");
+    const propertyGrid = document.querySelector(".property-grid");
+    let loadingProperties = false;
+    let requestedProperties = false;
+
+    menuButton.addEventListener("click", () => {
+      const isOpen = navigation.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+    });
+
+    navigation.addEventListener("click", (event) => {
+      if (event.target instanceof HTMLAnchorElement) {
+        navigation.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Abrir menu");
+      }
+    });
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    function renderProperties(records) {
+      if (!Array.isArray(records)) throw new Error("A resposta do catálogo está inválida.");
+      if (records.length === 0) {
+        propertyGrid.replaceChildren();
+        propertiesStatus.textContent = "No momento, não há imóveis publicados.";
+        propertiesStatus.hidden = false;
+        return;
+      }
+
+      const currency = new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        maximumFractionDigits: 0
+      });
+      const numberFormat = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+      const cards = records.map((property) => {
+        const title = String(property.titulo || "").trim();
+        const neighborhood = String(property.bairro || "").trim();
+        const city = String(property.cidade || "").trim();
+        const state = String(property.estado || "").trim();
+        const imageURL = new URL(String(property.imagem_url || "").trim());
+        if (!title || !neighborhood || !city || !state || imageURL.protocol !== "https:") {
+          throw new Error("Confira título, localização e URL HTTPS da foto em cada anúncio.");
+        }
+
+        const price = Number(property.preco);
+        const area = Number(property.area_m2);
+        const bedrooms = Number(property.quartos);
+        const parking = Number(property.vagas);
+        if (![price, area, bedrooms, parking].every(Number.isFinite)) {
+          throw new Error("Um anúncio contém informações numéricas inválidas.");
+        }
+        const tag = String(property.etiqueta || "").trim() || "Disponível";
+
+        return `<article class="property-card">
+          <div class="property-photo">
+            <img src="${escapeHTML(imageURL.href)}" alt="${escapeHTML(title)}" loading="lazy">
+            <span class="tag">${escapeHTML(tag)}</span><span class="heart" aria-hidden="true">♡</span>
+          </div>
+          <div class="property-info">
+            <h3>${escapeHTML(title)}</h3>
+            <p class="location">${escapeHTML(neighborhood)} · ${escapeHTML(city)}, ${escapeHTML(state)}</p>
+            <div class="features"><span>⌂ ${numberFormat.format(area)} m²</span><span>▤ ${numberFormat.format(bedrooms)} quartos</span><span>▱ ${numberFormat.format(parking)} vagas</span></div>
+            <div class="price-row"><span class="price"><small>A partir de</small>${currency.format(price)}</span><a class="details-link" href="#contato">Saiba mais ↗</a></div>
+          </div>
+        </article>`;
+      });
+      propertyGrid.innerHTML = cards.join("");
+      propertiesStatus.hidden = true;
+    }
+
+    async function loadProperties() {
+      if (!supabaseClient || loadingProperties) return;
+      if (!requestedProperties) {
+        propertyGrid.replaceChildren();
+        requestedProperties = true;
+      }
+      loadingProperties = true;
+      try {
+        const { data, error } = await supabaseClient
+          .from("imoveis_publicos")
+          .select("id, titulo, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, etiqueta")
+          .order("created_at", { ascending: false });
+        if (error) throw error;
+        renderProperties(data);
+      } catch (error) {
+        console.error("Não foi possível carregar os imóveis publicados.", error);
+        propertiesStatus.textContent = "Não foi possível atualizar os imóveis agora. Tente novamente mais tarde.";
+        propertiesStatus.hidden = false;
+      } finally {
+        loadingProperties = false;
+      }
+    }
+
+    loadProperties();
+    if (supabaseClient) window.setInterval(loadProperties, 60 * 1000);
+    else if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      propertyGrid.replaceChildren();
+      propertiesStatus.textContent = "Não foi possível iniciar o catálogo de imóveis.";
+      propertiesStatus.hidden = false;
+    }
+
+    document.querySelector("#contact-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const formData = new FormData(event.currentTarget);
+      const subject = encodeURIComponent("Interesse em imóvel - " + formData.get("nome"));
+      const body = encodeURIComponent(
+        "Nome: " + formData.get("nome") + "\n" +
+        "E-mail: " + formData.get("email") + "\n" +
+        "Interesse: " + formData.get("interesse")
+      );
+      window.location.href = "mailto:SEU_EMAIL_AQUI?subject=" + subject + "&body=" + body;
+    });
+
+    document.querySelector("#year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

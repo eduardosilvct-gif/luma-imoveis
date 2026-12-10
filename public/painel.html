@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ee">
+  <title>Painel de imóveis | Luma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { font-family: "DM Sans", sans-serif; color: #173a30; background: #f5f3ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input, select { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 0; border-bottom: 1px solid #d7c49b; }
+    .brand { color: #173a30; font: 600 30px "Cormorant Garamond", serif; text-decoration: none; }
+    .account { color: #747a75; font-size: 12px; }
+    .header-actions { display: flex; align-items: center; gap: 14px; }
+    main { padding: 38px 0 64px; }
+    h1, h2 { margin: 0; font-family: "Cormorant Garamond", serif; font-weight: 500; }
+    h1 { font-size: clamp(40px, 6vw, 58px); }
+    h2 { margin-bottom: 20px; font-size: 34px; }
+    p { line-height: 1.65; }
+    .intro { margin: 8px 0 28px; color: #747a75; font-size: 14px; }
+    .panel { margin-bottom: 36px; padding: 26px; border: 1px solid #d7c49b; background: #fff; }
+    .login-panel { width: min(480px, 100%); margin: 48px auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    label { display: grid; gap: 7px; color: #59635d; font-size: 12px; font-weight: 700; }
+    input, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d9ddd7; border-radius: 2px; background: #fff; color: #173a30; }
+    input:focus, select:focus { outline: 2px solid #c9ad72; outline-offset: 1px; }
+    input[type="file"] { padding: 8px; }
+    .wide { grid-column: 1 / -1; }
+    .photo-help { color: #747a75; font-size: 11px; font-weight: 400; line-height: 1.5; }
+    .photo-preview { width: min(260px, 100%); max-height: 190px; margin-top: 6px; border: 1px solid #d7c49b; object-fit: cover; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .button { min-height: 44px; padding: 0 18px; border: 0; background: #173a30; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .button:hover { background: #285044; }
+    .button-secondary { border: 1px solid #c9ad72; background: transparent; color: #173a30; }
+    .button-secondary:hover { background: #f3ead8; }
+    button:disabled { cursor: wait; opacity: .6; }
+    .status { min-height: 20px; margin: 14px 0 0; color: #536057; font-size: 13px; }
+    .status.error { color: #a13c30; }
+    .table-wrap { overflow-x: auto; border: 1px solid #d7c49b; background: #fff; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 15px; border-bottom: 1px solid #e8e2d4; font-size: 12px; vertical-align: middle; }
+    th { color: #737a73; font-size: 10px; letter-spacing: .8px; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { display: block; color: #173a30; font: 600 20px "Cormorant Garamond", serif; }
+    td small { color: #747a75; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .row-actions button { padding: 7px 9px; border: 1px solid #c9ad72; background: #fff; color: #173a30; font-size: 11px; cursor: pointer; }
+    .row-actions button:hover { background: #f3ead8; }
+    .badge { display: inline-block; padding: 5px 8px; border: 1px solid #c9ad72; font-size: 10px; }
+    .empty { padding: 22px; color: #747a75; font-size: 13px; }
+    @media (max-width: 650px) {
+      .wrap { width: min(100% - 28px, 520px); }
+      header { align-items: flex-start; flex-direction: column; gap: 12px; }
+      .header-actions { flex-wrap: wrap; }
+      main { padding-top: 28px; }
+      .panel { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="index.html">luma · gestão</a>
+      <div class="header-actions">
+        <span class="account" id="account-label">Painel privado da corretora</span>
+        <button class="button button-secondary" id="logout-button" type="button" hidden>Sair</button>
+      </div>
+    </header>
+    <main>
+      <section class="panel login-panel" id="login-view" aria-labelledby="login-title">
+        <h1 id="login-title">Acesse seu painel.</h1>
+        <p class="intro">Entre com o e-mail e a senha autorizados para gerenciar seus imóveis.</p>
+        <form id="login-form" class="form-grid">
+          <label class="wide">E-mail
+            <input name="email" type="email" autocomplete="username" required>
+          </label>
+          <label class="wide">Senha
+            <input name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="button wide" id="login-button" type="submit">Entrar no painel</button>
+        </form>
+        <p class="status" id="login-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <h1>Seus imóveis, em um só lugar.</h1>
+        <p class="intro">Cadastre anúncios e escolha quando publicá-los. A landing page é atualizada automaticamente.</p>
+
+        <section class="panel" aria-labelledby="form-title">
+          <h2 id="form-title">Cadastrar imóvel</h2>
+          <form id="listing-form">
+            <input type="hidden" name="id" value="">
+            <input type="hidden" name="imagem_url" value="">
+            <div class="form-grid">
+              <label>Título do anúncio
+                <input name="titulo" maxlength="160" required>
+              </label>
+              <label>Etiqueta
+                <input name="etiqueta" maxlength="60" placeholder="Destaque, Novo...">
+              </label>
+              <label>Bairro
+                <input name="bairro" maxlength="100" required>
+              </label>
+              <label>Cidade
+                <input name="cidade" maxlength="100" required>
+              </label>
+              <label>Estado (UF)
+                <input name="estado" maxlength="2" required>
+              </label>
+              <label>Preço (R$)
+                <input name="preco" type="number" min="1" step="1" required>
+              </label>
+              <label>Área (m²)
+                <input name="area_m2" type="number" min="0.1" step="0.1" required>
+              </label>
+              <label>Quartos
+                <input name="quartos" type="number" min="0" step="1" required>
+              </label>
+              <label>Vagas
+                <input name="vagas" type="number" min="0" step="1" required>
+              </label>
+              <label class="wide">Foto do imóvel
+                <input id="photo-file" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" required>
+                <span class="photo-help" id="photo-help">JPG, PNG ou WEBP; até 5 MB. Selecione uma foto do seu dispositivo.</span>
+                <img class="photo-preview" id="photo-preview" alt="Pré-visualização da foto selecionada" hidden>
+              </label>
+              <label class="wide">Exibição no site
+                <select name="publicado">
+                  <option value="false">Salvar sem publicar</option>
+                  <option value="true">Publicar no site</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions">
+              <button class="button" id="save-button" type="submit">Salvar imóvel</button>
+              <button class="button button-secondary" id="cancel-edit" type="button" hidden>Cancelar edição</button>
+            </div>
+          </form>
+          <p class="status" id="form-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="list-title">
+          <h2 id="list-title">Imóveis cadastrados</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Imóvel</th><th>Localização</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
+              </thead>
+              <tbody id="listings-body"></tbody>
+            </table>
+            <p class="empty" id="empty-state" hidden>Nenhum imóvel cadastrado ainda.</p>
+          </div>
+          <p class="status" id="list-status" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://kxrafinkussuywxwztxt.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_JoMEC5aUtbK72yceQ7icuQ_1mmylAXy";
+    const supabaseClient = SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+    const loginView = document.querySelector("#login-view");
+    const loginForm = document.querySelector("#login-form");
+    const loginButton = document.querySelector("#login-button");
+    const loginStatus = document.querySelector("#login-status");
+    const dashboard = document.querySelector("#dashboard");
+    const accountLabel = document.querySelector("#account-label");
+    const form = document.querySelector("#listing-form");
+    const formStatus = document.querySelector("#form-status");
+    const listStatus = document.querySelector("#list-status");
+    const listingsBody = document.querySelector("#listings-body");
+    const emptyState = document.querySelector("#empty-state");
+    const cancelEdit = document.querySelector("#cancel-edit");
+    const saveButton = document.querySelector("#save-button");
+    const photoInput = document.querySelector("#photo-file");
+    const photoHelp = document.querySelector("#photo-help");
+    const photoPreview = document.querySelector("#photo-preview");
+    let currentUser = null;
+    let previewObjectURL = "";
+
+    function showStatus(element, message, isError) {
+      element.textContent = message;
+      element.classList.toggle("error", Boolean(isError));
+    }
+
+    function showLogin() {
+      currentUser = null;
+      dashboard.hidden = true;
+      loginView.hidden = false;
+      accountLabel.textContent = "Painel privado da corretora";
+      document.querySelector("#logout-button").hidden = true;
+    }
+
+    async function showDashboard(user) {
+      const needsRefresh = !currentUser || currentUser.id !== user.id;
+      currentUser = user;
+      accountLabel.textContent = user.email;
+      loginView.hidden = true;
+      dashboard.hidden = false;
+      document.querySelector("#logout-button").hidden = false;
+      if (needsRefresh) await requestListings();
+    }
+
+    function releasePreview() {
+      if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
+      previewObjectURL = "";
+    }
+
+    function resetForm() {
+      releasePreview();
+      form.reset();
+      form.elements.id.value = "";
+      form.elements.imagem_url.value = "";
+      photoInput.required = true;
+      photoPreview.removeAttribute("src");
+      photoPreview.hidden = true;
+      photoHelp.textContent = "JPG, PNG ou WEBP; até 5 MB. Selecione uma foto do seu dispositivo.";
+      document.querySelector("#form-title").textContent = "Cadastrar imóvel";
+      saveButton.textContent = "Salvar imóvel";
+      cancelEdit.hidden = true;
+    }
+
+    async function requestListings() {
+      if (!currentUser) return;
+      listStatus.textContent = "Carregando imóveis...";
+      const { data, error } = await supabaseClient
+        .from("imoveis")
+        .select("id, titulo, etiqueta, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, publicado")
+        .eq("owner_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        showStatus(listStatus, error.message, true);
+        return;
+      }
+
+      listingsBody.replaceChildren();
+      emptyState.hidden = data.length > 0;
+      data.forEach((listing) => {
+        const row = document.createElement("tr");
+        const titleCell = document.createElement("td");
+        const title = document.createElement("strong");
+        const tag = document.createElement("small");
+        title.textContent = listing.titulo;
+        tag.textContent = listing.etiqueta || "Sem etiqueta";
+        titleCell.append(title, tag);
+
+        const locationCell = document.createElement("td");
+        locationCell.textContent = `${listing.bairro}, ${listing.cidade} - ${listing.estado}`;
+
+        const priceCell = document.createElement("td");
+        priceCell.textContent = new Intl.NumberFormat("pt-BR", {
+          style: "currency", currency: "BRL", maximumFractionDigits: 0
+        }).format(Number(listing.preco));
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = listing.publicado ? "Publicado" : "Oculto";
+        statusCell.appendChild(badge);
+
+        const actionsCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Editar";
+        editButton.addEventListener("click", () => editListing(listing));
+        const toggleButton = document.createElement("button");
+        toggleButton.type = "button";
+        toggleButton.textContent = listing.publicado ? "Ocultar" : "Publicar";
+        toggleButton.addEventListener("click", () => togglePublished(listing));
+        actions.append(editButton, toggleButton);
+        actionsCell.appendChild(actions);
+
+        row.append(titleCell, locationCell, priceCell, statusCell, actionsCell);
+        listingsBody.appendChild(row);
+      });
+      showStatus(listStatus, "", false);
+    }
+
+    function editListing(listing) {
+      Object.keys(listing).forEach((key) => {
+        if (form.elements[key]) form.elements[key].value = listing[key];
+      });
+      photoInput.required = false;
+      photoHelp.textContent = "Esta é a foto atual. Escolha um novo arquivo para substituí-la.";
+      photoPreview.src = listing.imagem_url;
+      photoPreview.hidden = false;
+      document.querySelector("#form-title").textContent = "Editar imóvel";
+      saveButton.textContent = "Salvar alterações";
+      cancelEdit.hidden = false;
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function togglePublished(listing) {
+      listStatus.textContent = "Atualizando anúncio...";
+      const { error } = await supabaseClient
+        .from("imoveis")
+        .update({ publicado: !listing.publicado })
+        .eq("id", listing.id)
+        .eq("owner_id", currentUser.id);
+      if (error) {
+        showStatus(listStatus, error.message, true);
+        return;
+      }
+      await requestListings();
+    }
+
+    async function uploadPhoto(file) {
+      const extensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      if (!extensions[file.type]) throw new Error("Use uma foto JPG, PNG ou WEBP.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("A foto deve ter no máximo 5 MB.");
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-80);
+      const path = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+      const { error } = await supabaseClient.storage
+        .from("imoveis-fotos")
+        .upload(path, file, { cacheControl: "3600", upsert: false });
+      if (error) throw error;
+
+      const { data } = supabaseClient.storage.from("imoveis-fotos").getPublicUrl(path);
+      return { path, url: data.publicUrl };
+    }
+
+    async function saveListing() {
+      const listing = {
+        titulo: form.elements.titulo.value.trim(),
+        etiqueta: form.elements.etiqueta.value.trim(),
+        bairro: form.elements.bairro.value.trim(),
+        cidade: form.elements.cidade.value.trim(),
+        estado: form.elements.estado.value.trim().toUpperCase(),
+        preco: Number(form.elements.preco.value),
+        area_m2: Number(form.elements.area_m2.value),
+        quartos: Number(form.elements.quartos.value),
+        vagas: Number(form.elements.vagas.value),
+        publicado: form.elements.publicado.value === "true",
+        imagem_url: form.elements.imagem_url.value
+      };
+      const file = photoInput.files[0];
+      let uploadedPath = "";
+      if (file) {
+        const upload = await uploadPhoto(file);
+        listing.imagem_url = upload.url;
+        uploadedPath = upload.path;
+      }
+      if (!listing.imagem_url) throw new Error("Selecione uma foto para o imóvel.");
+
+      const listingId = form.elements.id.value;
+      const query = listingId
+        ? supabaseClient.from("imoveis").update(listing).eq("id", listingId).eq("owner_id", currentUser.id)
+        : supabaseClient.from("imoveis").insert({ ...listing, owner_id: currentUser.id });
+      const { error } = await query;
+      if (error) {
+        if (uploadedPath) {
+          const { error: cleanupError } = await supabaseClient.storage
+            .from("imoveis-fotos")
+            .remove([uploadedPath]);
+          if (cleanupError) console.error("Não foi possível remover a foto não utilizada.", cleanupError);
+        }
+        throw error;
+      }
+
+      resetForm();
+      showStatus(formStatus, listingId ? "Imóvel atualizado." : "Imóvel cadastrado.", false);
+      await requestListings();
+    }
+
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      releasePreview();
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        photoInput.value = "";
+        showStatus(formStatus, "Escolha uma foto JPG, PNG ou WEBP de até 5 MB.", true);
+        return;
+      }
+      previewObjectURL = URL.createObjectURL(file);
+      photoPreview.src = previewObjectURL;
+      photoPreview.hidden = false;
+      photoHelp.textContent = file.name;
+      showStatus(formStatus, "", false);
+    });
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!supabaseClient) return;
+      loginButton.disabled = true;
+      showStatus(loginStatus, "Entrando...", false);
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: loginForm.elements.email.value.trim(),
+        password: loginForm.elements.password.value
+      });
+      loginButton.disabled = false;
+      if (error) {
+        showStatus(loginStatus, "Não foi possível entrar. Confira o e-mail e a senha.", true);
+        return;
+      }
+      showStatus(loginStatus, "", false);
+      await showDashboard(data.user);
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      showStatus(formStatus, "Salvando imóvel e foto...", false);
+      try {
+        await saveListing();
+      } catch (error) {
+        showStatus(formStatus, error.message || "Não foi possível salvar o imóvel.", true);
+      } finally {
+        saveButton.disabled = false;
+      }
+    });
+
+    cancelEdit.addEventListener("click", resetForm);
+    document.querySelector("#logout-button").addEventListener("click", async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) showStatus(listStatus, error.message, true);
+    });
+
+    if (!supabaseClient) {
+      loginButton.disabled = true;
+      showStatus(loginStatus, "Configure SUPABASE_URL e SUPABASE_ANON_KEY para ativar o painel.", true);
+    } else {
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        if (session) showDashboard(session.user);
+        else showLogin();
+      });
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          showStatus(loginStatus, error.message, true);
+          return;
+        }
+        if (data.session) showDashboard(data.session.user);
+      });
+    }
+  </script>
+</body>
+</html>
