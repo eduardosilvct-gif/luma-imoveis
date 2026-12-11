@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Encontre um imóvel com a curadoria próxima e personalizada da Luma Imóveis.">
-  <title>Luma Imóveis — seu próximo capítulo começa aqui</title>
+  <meta name="description" content="Encontre seu imóvel com a consultoria próxima e personalizada de Aline Cavalcante em Maracanaú e região.">
+  <title>Aline Cavalcante — Corretora de Imóveis</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -41,6 +41,7 @@
       border-bottom: 1px solid var(--line);
     }
     .brand { display: inline-flex; align-items: center; gap: 10px; font: 600 25px "Cormorant Garamond", serif; letter-spacing: .3px; }
+    .brand-logo { width: 210px; height: 70px; object-fit: contain; object-position: left center; }
     .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--orange); color: var(--orange); font-size: 19px; }
     .nav { display: flex; align-items: center; gap: 36px; color: #55594f; font-size: 12px; letter-spacing: .7px; text-transform: uppercase; }
     .nav a:hover, .text-link:hover { color: var(--orange); }
@@ -191,6 +192,7 @@
     footer { padding-block: 26px; border-top: 1px solid var(--line); }
     .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 12px; }
     .footer-brand { color: var(--ink); font-size: 20px; }
+    .footer-brand .brand-logo { width: 170px; height: 58px; }
 
     @media (max-width: 850px) {
       .hero { min-height: 650px; grid-template-columns: 1fr; align-items: start; padding: 45px 34px; }
@@ -208,6 +210,7 @@
       .wrap { width: min(100% - 32px, 480px); }
       .topbar { min-height: 72px; }
       .brand { font-size: 21px; }
+      .brand-logo { width: 170px; height: 58px; }
       .menu-toggle { display: block; margin-left: auto; }
       .topbar > .button { display: none; }
       .nav { position: absolute; z-index: 3; top: 66px; right: 16px; left: 16px; display: none; align-items: stretch; gap: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); box-shadow: 0 12px 28px #20231d14; }
@@ -245,7 +248,7 @@
 </head>
 <body>
   <header class="wrap topbar">
-    <a class="brand" href="#" aria-label="Luma Imóveis, início"><span class="brand-mark">⌂</span>luma<span style="font-weight:500">.</span></a>
+    <a class="brand" href="#" aria-label="Aline Cavalcante, início"><img class="brand-logo" src="logo-aline-cavalcante.png" alt="Aline Cavalcante"></a>
     <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
     <nav class="nav" aria-label="Navegação principal">
       <a href="#imoveis">Imóveis</a>
@@ -259,9 +262,9 @@
     <div class="wrap">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">Seu próximo capítulo começa aqui</p>
-          <h1 id="hero-title">Um lugar com a sua cara.</h1>
-          <p>Mais do que encontrar um imóvel, encontre o cenário perfeito para a vida que você quer viver.</p>
+          <p class="eyebrow">Corretora de imóveis por escolha</p>
+          <h1 id="hero-title">Um lugar que faça sentido.</h1>
+          <p>Atendimento consultivo para conectar pessoas a projetos de vida, histórias e novos lugares.</p>
           <div class="hero-actions">
             <a class="button button-light" href="#imoveis">Explorar imóveis <span aria-hidden="true">↓</span></a>
             <a class="button" href="#contato">Encontrar meu lugar <span aria-hidden="true">↗</span></a>
@@ -299,9 +302,9 @@
       </section>
 
       <div class="stats" aria-label="Nossos números">
-        <div class="stat"><strong>+12 anos</strong><span>conectando pessoas e lugares</span></div>
-        <div class="stat"><strong>4,9/5</strong><span>avaliação de quem já encontrou seu lar</span></div>
-        <div class="stat"><strong>100%</strong><span>atendimento próximo, do início ao fim</span></div>
+        <div class="stat"><strong>+23 anos</strong><span>de experiência comercial e gestão</span></div>
+        <div class="stat"><strong>Desde 2019</strong><span>atuando no mercado imobiliário</span></div>
+        <div class="stat"><strong>100%</strong><span>atendimento consultivo e personalizado</span></div>
       </div>
 
       <section class="content-section" id="imoveis" aria-labelledby="properties-title">
@@ -354,17 +357,23 @@
 
       <section class="content-section agent-section" id="sobre" aria-labelledby="agent-title">
         <div class="agent-portrait">
-          <img src="aline.jpg" alt="Aline de Assis Cavalcante, corretora de imóveis" loading="lazy">
+          <img src="aline-cavalcante.jpg" alt="Aline Cavalcante, corretora de imóveis" loading="lazy">
           <span class="portrait-note">Corretora de imóveis</span>
         </div>
         <div class="agent-copy">
-          <p class="eyebrow">A corretora por trás da Luma</p>
-          <h2 id="agent-title">Prazer, sou <span>Aline.</span></h2>
-          <p>Sou corretora de imóveis e ajudo pessoas a encontrarem um lugar que combine com seu momento e seus planos. Acredito que uma boa escolha começa com escuta, confiança e atenção ao que realmente importa para cada pessoa.</p>
-          <p>Acompanho cada etapa com transparência e cuidado, para que você se sinta segura ao encontrar seu próximo endereço.</p>
+          <p class="eyebrow">Atendimento próximo em cada etapa</p>
+          <h2 id="agent-title">Prazer, sou <span>Aline Cavalcante!</span></h2>
+          <p><strong>Corretora de imóveis por escolha, movida por pessoas, projetos e histórias.</strong></p>
+          <p>Após 23 anos na indústria, com sólida experiência comercial e em gestão, ingressei no mercado imobiliário em 2019, trazendo comigo a capacidade de negociar, compreender necessidades e construir relações de confiança.</p>
+          <p>Atuo principalmente em Maracanaú, acompanhando também o desenvolvimento imobiliário e os lançamentos das cidades vizinhas.</p>
+          <p>Minha especialidade é a comercialização de lotes em condomínios fechados, loteamentos abertos e de praia. Também trabalho com casas e apartamentos, prontos para morar ou na planta.</p>
+          <p>Meu estilo de trabalho é consultivo, personalizado e transparente. Valorizo a presença nos empreendimentos, o acompanhamento das obras e o conhecimento dos diferenciais de cada projeto.</p>
+          <p>Por meio dos quadros Pega a Chave, Rota dos Lotes e Chega Mais, compartilho conhecimento, experiências e oportunidades, auxiliando meus clientes a tomarem decisões imobiliárias com segurança e consciência.</p>
+          <p><strong>Meu propósito vai além de vender imóveis: é conectar pessoas a lugares que façam sentido para seus projetos de vida.</strong></p>
+          <p>Mais que apresentar imóveis, eu vivencio histórias!</p>
           <div class="agent-signature">
-            <strong>Aline de Assis Cavalcante</strong>
-            <span>Corretora de imóveis · CRECI [inserir registro]</span>
+            <strong>Aline Cavalcante</strong>
+            <span>Corretora de Imóveis</span>
           </div>
           <a class="button" href="#contato">Vamos conversar <span aria-hidden="true">↗</span></a>
         </div>
@@ -373,18 +382,18 @@
       <section class="feature-band" aria-labelledby="feature-title">
         <div class="feature-copy">
           <p class="eyebrow">Do seu jeito, no seu tempo</p>
-          <h2 id="feature-title">A busca pode ser leve. De verdade.</h2>
-          <p>Com escuta atenta e conhecimento de cada bairro, nosso corretor acompanha você em cada escolha — sem pressão, com transparência.</p>
-          <a class="button" href="#contato">Conheça nosso jeito <span aria-hidden="true">↗</span></a>
+          <h2 id="feature-title">Uma escolha imobiliária com mais segurança.</h2>
+          <p>Presença nos empreendimentos, acompanhamento das obras e conhecimento dos diferenciais de cada projeto para decisões conscientes.</p>
+          <a class="button" href="#contato">Conheça meu atendimento <span aria-hidden="true">↗</span></a>
         </div>
         <div class="feature-image" role="img" aria-label="Interior acolhedor de um imóvel com sala e cozinha integradas"></div>
       </section>
 
       <section class="content-section contact-section" id="contato" aria-labelledby="contact-title">
         <div class="contact-copy">
-          <p class="eyebrow">Vamos achar juntos</p>
-          <h2 id="contact-title">Seu próximo capítulo começa com uma conversa.</h2>
-          <p>Conte um pouco do que você procura. A gente prepara uma seleção de imóveis que combina com a sua vida.</p>
+          <p class="eyebrow">Vamos conversar</p>
+          <h2 id="contact-title">Seu próximo lugar começa com uma conversa.</h2>
+          <p>Conte um pouco do que você procura. Vou montar uma seleção alinhada ao seu projeto de vida e às suas necessidades.</p>
         </div>
         <div class="contact-box">
           <h3>O que você está buscando?</h3>
@@ -412,9 +421,9 @@
 
   <footer>
     <div class="wrap footer-row">
-      <a class="brand footer-brand" href="#"><span class="brand-mark">⌂</span>luma<span style="font-weight:500">.</span></a>
-      <span>© <span id="year"></span> Luma Imóveis. Feito para encontrar seu lugar.</span>
-      <span>São Paulo, SP · CRECI: [inserir registro]</span>
+      <a class="brand footer-brand" href="#" aria-label="Aline Cavalcante, início"><img class="brand-logo" src="logo-aline-cavalcante.png" alt="Aline Cavalcante"></a>
+      <span>© <span id="year"></span> Aline Cavalcante · Corretora de Imóveis</span>
+      <span>Maracanaú e região</span>
     </div>
   </footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
