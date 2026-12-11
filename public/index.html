@@ -411,9 +411,9 @@
                 <option>Anunciar meu imóvel</option>
               </select>
             </label>
-            <button class="button" type="submit">Enviar meu interesse <span aria-hidden="true">↗</span></button>
+            <button class="button" type="submit">Falar pelo WhatsApp <span aria-hidden="true">↗</span></button>
           </form>
-          <p class="form-note">Ao enviar, seu aplicativo de e-mail será aberto para concluir o contato.</p>
+          <p class="form-note">O WhatsApp será aberto com a mensagem preparada. Revise e toque em Enviar para concluir o contato.</p>
         </div>
       </section>
     </div>
@@ -549,13 +549,13 @@
     document.querySelector("#contact-form").addEventListener("submit", (event) => {
       event.preventDefault();
       const formData = new FormData(event.currentTarget);
-      const subject = encodeURIComponent("Interesse em imóvel - " + formData.get("nome"));
-      const body = encodeURIComponent(
-        "Nome: " + formData.get("nome") + "\n" +
-        "E-mail: " + formData.get("email") + "\n" +
+      const message = [
+        "Olá, Aline! Gostaria de conversar sobre um imóvel.",
+        "Nome: " + formData.get("nome"),
+        "E-mail: " + formData.get("email"),
         "Interesse: " + formData.get("interesse")
-      );
-      window.location.href = "mailto:aline.asuacorretora@gmail.com?subject=" + subject + "&body=" + body;
+      ].join("\n");
+      window.location.href = "https://wa.me/5585988938025?text=" + encodeURIComponent(message);
     });
 
     document.querySelector("#year").textContent = new Date().getFullYear();
