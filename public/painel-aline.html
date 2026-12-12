@@ -33,7 +33,11 @@
     input[type="file"] { padding: 8px; }
     .wide { grid-column: 1 / -1; }
     .photo-help { color: #747a75; font-size: 11px; font-weight: 400; line-height: 1.5; }
-    .photo-preview { width: min(260px, 100%); max-height: 190px; margin-top: 6px; border: 1px solid #d7c49b; object-fit: cover; }
+    .photo-previews { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .photo-preview-item { display: grid; width: 116px; gap: 5px; }
+    .photo-preview-item img { width: 116px; height: 82px; border: 1px solid #d7c49b; object-fit: cover; }
+    .photo-preview-item span { overflow: hidden; color: #747a75; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .photo-preview-item button { padding: 5px; border: 1px solid #c9ad72; background: #fff; color: #173a30; font-size: 10px; cursor: pointer; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
     .button { min-height: 44px; padding: 0 18px; border: 0; background: #173a30; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
     .button:hover { background: #285044; }
@@ -128,10 +132,10 @@
                 <input name="vagas" type="number" min="0" step="1" required>
               </label>
               <label class="wide">Foto do imóvel
-                <input id="photo-file" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" required>
-                <span class="photo-help" id="photo-help">JPG, PNG ou WEBP; até 5 MB. Selecione uma foto do seu dispositivo.</span>
-                <img class="photo-preview" id="photo-preview" alt="Pré-visualização da foto selecionada" hidden>
+                <input id="photo-file" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
+                <span class="photo-help" id="photo-help">JPG, PNG ou WEBP; até 5 MB cada. Selecione até 10 fotos.</span>
               </label>
+              <div class="photo-previews wide" id="photo-preview" hidden></div>
               <label class="wide">Exibição no site
                 <select name="publicado">
                   <option value="false">Salvar sem publicar</option>
@@ -188,7 +192,10 @@
     const photoHelp = document.querySelector("#photo-help");
     const photoPreview = document.querySelector("#photo-preview");
     let currentUser = null;
-    let previewObjectURL = "";
+    let listingPhotos = new Map();
+    let existingPhotos = [];
+    let originalPhotos = [];
+    let previewObjectURLs = [];
 
     function showStatus(element, message, isError) {
       element.textContent = message;
@@ -214,8 +221,59 @@
     }
 
     function releasePreview() {
-      if (previewObjectURL) URL.revokeObjectURL(previewObjectURL);
-      previewObjectURL = "";
+      previewObjectURLs.forEach((url) => URL.revokeObjectURL(url));
+      previewObjectURLs = [];
+    }
+
+    function renderPhotoPreviews() {
+      photoPreview.replaceChildren();
+      existingPhotos.forEach((photo, index) => {
+        const item = document.createElement("div");
+        item.className = "photo-preview-item";
+        const image = document.createElement("img");
+        image.src = photo.url;
+        image.alt = `Foto atual ${index + 1}`;
+        const label = document.createElement("span");
+        label.textContent = index === 0 ? "Foto principal" : `Foto ${index + 1}`;
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.textContent = "Remover";
+        removeButton.addEventListener("click", () => {
+          existingPhotos.splice(index, 1);
+          renderPhotoPreviews();
+        });
+        item.append(image, label, removeButton);
+        photoPreview.appendChild(item);
+      });
+
+      Array.from(photoInput.files).forEach((file, index) => {
+        const item = document.createElement("div");
+        item.className = "photo-preview-item";
+        const image = document.createElement("img");
+        image.src = previewObjectURLs[index];
+        image.alt = `Nova foto ${index + 1}`;
+        const label = document.createElement("span");
+        label.textContent = file.name;
+        item.append(image, label);
+        photoPreview.appendChild(item);
+      });
+
+      if (photoInput.files.length > 0) {
+        const clearButton = document.createElement("button");
+        clearButton.type = "button";
+        clearButton.className = "button button-secondary";
+        clearButton.textContent = "Limpar novas fotos";
+        clearButton.addEventListener("click", () => {
+          photoInput.value = "";
+          releasePreview();
+          renderPhotoPreviews();
+        });
+        photoPreview.appendChild(clearButton);
+      }
+
+      const photoCount = existingPhotos.length + photoInput.files.length;
+      photoHelp.textContent = `${photoCount} de 10 fotos selecionadas. JPG, PNG ou WEBP; até 5 MB cada.`;
+      photoPreview.hidden = photoCount === 0;
     }
 
     function resetForm() {
@@ -223,10 +281,9 @@
       form.reset();
       form.elements.id.value = "";
       form.elements.imagem_url.value = "";
-      photoInput.required = true;
-      photoPreview.removeAttribute("src");
-      photoPreview.hidden = true;
-      photoHelp.textContent = "JPG, PNG ou WEBP; até 5 MB. Selecione uma foto do seu dispositivo.";
+      existingPhotos = [];
+      originalPhotos = [];
+      renderPhotoPreviews();
       document.querySelector("#form-title").textContent = "Cadastrar imóvel";
       saveButton.textContent = "Salvar imóvel";
       cancelEdit.hidden = true;
@@ -244,6 +301,24 @@
       if (error) {
         showStatus(listStatus, error.message, true);
         return;
+      }
+
+      listingPhotos = new Map();
+      if (data.length > 0) {
+        const { data: photos, error: photosError } = await supabaseClient
+          .from("imovel_fotos")
+          .select("id, imovel_id, url, storage_path, ordem")
+          .in("imovel_id", data.map((listing) => listing.id))
+          .order("ordem", { ascending: true });
+        if (photosError) {
+          showStatus(listStatus, photosError.message, true);
+          return;
+        }
+        photos.forEach((photo) => {
+          const current = listingPhotos.get(photo.imovel_id) || [];
+          current.push(photo);
+          listingPhotos.set(photo.imovel_id, current);
+        });
       }
 
       listingsBody.replaceChildren();
@@ -295,10 +370,17 @@
       Object.keys(listing).forEach((key) => {
         if (form.elements[key]) form.elements[key].value = listing[key];
       });
-      photoInput.required = false;
-      photoHelp.textContent = "Esta é a foto atual. Escolha um novo arquivo para substituí-la.";
-      photoPreview.src = listing.imagem_url;
-      photoPreview.hidden = false;
+      releasePreview();
+      photoInput.value = "";
+      existingPhotos = listingPhotos.get(listing.id) || [{
+        id: null,
+        imovel_id: listing.id,
+        url: listing.imagem_url,
+        storage_path: null,
+        ordem: 0
+      }];
+      originalPhotos = existingPhotos.slice();
+      renderPhotoPreviews();
       document.querySelector("#form-title").textContent = "Editar imóvel";
       saveButton.textContent = "Salvar alterações";
       cancelEdit.hidden = false;
@@ -336,6 +418,14 @@
     }
 
     async function saveListing() {
+      const selectedFiles = Array.from(photoInput.files);
+      if (existingPhotos.length + selectedFiles.length > 10) {
+        throw new Error("Cada imóvel pode ter no máximo 10 fotos.");
+      }
+      if (existingPhotos.length + selectedFiles.length === 0) {
+        throw new Error("Selecione ao menos uma foto para o imóvel.");
+      }
+
       const listing = {
         titulo: form.elements.titulo.value.trim(),
         etiqueta: form.elements.etiqueta.value.trim(),
@@ -347,28 +437,97 @@
         quartos: Number(form.elements.quartos.value),
         vagas: Number(form.elements.vagas.value),
         publicado: form.elements.publicado.value === "true",
-        imagem_url: form.elements.imagem_url.value
+        imagem_url: ""
       };
-      const file = photoInput.files[0];
-      let uploadedPath = "";
-      if (file) {
-        const upload = await uploadPhoto(file);
-        listing.imagem_url = upload.url;
-        uploadedPath = upload.path;
-      }
-      if (!listing.imagem_url) throw new Error("Selecione uma foto para o imóvel.");
-
       const listingId = form.elements.id.value;
-      const query = listingId
-        ? supabaseClient.from("imoveis").update(listing).eq("id", listingId).eq("owner_id", currentUser.id)
-        : supabaseClient.from("imoveis").insert({ ...listing, owner_id: currentUser.id });
-      const { error } = await query;
-      if (error) {
-        if (uploadedPath) {
+      const uploadedPhotos = [];
+      let savedListingId = listingId;
+      let createdListing = false;
+
+      try {
+        for (const file of selectedFiles) uploadedPhotos.push(await uploadPhoto(file));
+
+        const photos = [
+          ...existingPhotos,
+          ...uploadedPhotos.map((photo) => ({ ...photo, id: null }))
+        ];
+        listing.imagem_url = photos[0].url;
+
+        if (listingId) {
+          const { error } = await supabaseClient
+            .from("imoveis")
+            .update(listing)
+            .eq("id", listingId)
+            .eq("owner_id", currentUser.id);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabaseClient
+            .from("imoveis")
+            .insert({ ...listing, owner_id: currentUser.id })
+            .select("id")
+            .single();
+          if (error) throw error;
+          savedListingId = data.id;
+          createdListing = true;
+        }
+
+        const removedPhotos = originalPhotos.filter((photo) =>
+          photo.id && !existingPhotos.some((current) => current.id === photo.id)
+        );
+        if (removedPhotos.length > 0) {
+          const { error } = await supabaseClient
+            .from("imovel_fotos")
+            .delete()
+            .in("id", removedPhotos.map((photo) => photo.id))
+            .eq("imovel_id", savedListingId);
+          if (error) throw error;
+        }
+
+        for (const [index, photo] of existingPhotos.entries()) {
+          if (!photo.id) continue;
+          const { error } = await supabaseClient
+            .from("imovel_fotos")
+            .update({ ordem: index })
+            .eq("id", photo.id)
+            .eq("imovel_id", savedListingId);
+          if (error) throw error;
+        }
+
+        if (uploadedPhotos.length > 0) {
+          const { error } = await supabaseClient
+            .from("imovel_fotos")
+            .insert(uploadedPhotos.map((photo, index) => ({
+              imovel_id: savedListingId,
+              owner_id: currentUser.id,
+              url: photo.url,
+              storage_path: photo.path,
+              ordem: existingPhotos.length + index
+            })));
+          if (error) throw error;
+        }
+
+        const removedPaths = removedPhotos
+          .map((photo) => photo.storage_path)
+          .filter(Boolean);
+        if (removedPaths.length > 0) {
+          const { error } = await supabaseClient.storage.from("imoveis-fotos").remove(removedPaths);
+          if (error) console.error("Não foi possível remover as fotos excluídas do armazenamento.", error);
+        }
+      } catch (error) {
+        if (createdListing && savedListingId) {
+          const { error: deleteError } = await supabaseClient
+            .from("imoveis")
+            .delete()
+            .eq("id", savedListingId)
+            .eq("owner_id", currentUser.id);
+          if (deleteError) console.error("Não foi possível cancelar o cadastro incompleto.", deleteError);
+        }
+        const uploadedPaths = uploadedPhotos.map((photo) => photo.path);
+        if (uploadedPaths.length > 0) {
           const { error: cleanupError } = await supabaseClient.storage
             .from("imoveis-fotos")
-            .remove([uploadedPath]);
-          if (cleanupError) console.error("Não foi possível remover a foto não utilizada.", cleanupError);
+            .remove(uploadedPaths);
+          if (cleanupError) console.error("Não foi possível remover as fotos não utilizadas.", cleanupError);
         }
         throw error;
       }
@@ -379,18 +538,26 @@
     }
 
     photoInput.addEventListener("change", () => {
-      const file = photoInput.files[0];
       releasePreview();
-      if (!file) return;
-      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      const files = Array.from(photoInput.files);
+      const validFiles = files.every((file) =>
+        ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+        file.size <= 5 * 1024 * 1024
+      );
+      if (!validFiles || existingPhotos.length + files.length > 10) {
         photoInput.value = "";
-        showStatus(formStatus, "Escolha uma foto JPG, PNG ou WEBP de até 5 MB.", true);
+        renderPhotoPreviews();
+        showStatus(
+          formStatus,
+          !validFiles
+            ? "Escolha fotos JPG, PNG ou WEBP de até 5 MB cada."
+            : "Cada imóvel pode ter no máximo 10 fotos.",
+          true
+        );
         return;
       }
-      previewObjectURL = URL.createObjectURL(file);
-      photoPreview.src = previewObjectURL;
-      photoPreview.hidden = false;
-      photoHelp.textContent = file.name;
+      previewObjectURLs = files.map((file) => URL.createObjectURL(file));
+      renderPhotoPreviews();
       showStatus(formStatus, "", false);
     });
 
@@ -415,7 +582,7 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       saveButton.disabled = true;
-      showStatus(formStatus, "Salvando imóvel e foto...", false);
+      showStatus(formStatus, "Salvando imóvel e fotos...", false);
       try {
         await saveListing();
       } catch (error) {
