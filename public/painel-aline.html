@@ -12,7 +12,7 @@
     :root { font-family: "DM Sans", sans-serif; color: #173a30; background: #f5f3ee; }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; }
-    button, input, select { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 0; border-bottom: 1px solid #d7c49b; }
     .brand { color: #173a30; font: 600 30px "Cormorant Garamond", serif; text-decoration: none; }
@@ -28,8 +28,9 @@
     .login-panel { width: min(480px, 100%); margin: 48px auto; }
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
     label { display: grid; gap: 7px; color: #59635d; font-size: 12px; font-weight: 700; }
-    input, select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d9ddd7; border-radius: 2px; background: #fff; color: #173a30; }
-    input:focus, select:focus { outline: 2px solid #c9ad72; outline-offset: 1px; }
+    input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d9ddd7; border-radius: 2px; background: #fff; color: #173a30; }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #c9ad72; outline-offset: 1px; }
     input[type="file"] { padding: 8px; }
     .wide { grid-column: 1 / -1; }
     .photo-help { color: #747a75; font-size: 11px; font-weight: 400; line-height: 1.5; }
@@ -126,10 +127,13 @@
                 <input name="area_m2" type="number" min="0.1" step="0.1" required>
               </label>
               <label>Quartos
-                <input name="quartos" type="number" min="0" step="1" required>
+                <input name="quartos" type="number" min="0" step="1">
               </label>
               <label>Vagas
-                <input name="vagas" type="number" min="0" step="1" required>
+                <input name="vagas" type="number" min="0" step="1">
+              </label>
+              <label class="wide">Sobre o Imóvel
+                <textarea name="descricao" maxlength="2000" placeholder="Descreva as características do imóvel..."></textarea>
               </label>
               <label class="wide">Foto do imóvel
                 <input id="photo-file" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp" multiple>
@@ -294,7 +298,7 @@
       listStatus.textContent = "Carregando imóveis...";
       const { data, error } = await supabaseClient
         .from("imoveis")
-        .select("id, titulo, etiqueta, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, publicado")
+        .select("id, titulo, etiqueta, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, descricao, publicado")
         .eq("owner_id", currentUser.id)
         .order("created_at", { ascending: false });
 
@@ -434,8 +438,9 @@
         estado: form.elements.estado.value.trim().toUpperCase(),
         preco: Number(form.elements.preco.value),
         area_m2: Number(form.elements.area_m2.value),
-        quartos: Number(form.elements.quartos.value),
-        vagas: Number(form.elements.vagas.value),
+        quartos: form.elements.quartos.value === "" ? null : Number(form.elements.quartos.value),
+        vagas: form.elements.vagas.value === "" ? null : Number(form.elements.vagas.value),
+        descricao: form.elements.descricao.value.trim(),
         publicado: form.elements.publicado.value === "true",
         imagem_url: ""
       };

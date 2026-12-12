@@ -153,6 +153,7 @@
     .property-info h3 { margin-bottom: 4px; font-size: 25px; letter-spacing: -.2px; }
     .location { margin-bottom: 16px; color: var(--muted); font-size: 13px; }
     .features { display: flex; flex-wrap: wrap; gap: 14px; padding-bottom: 17px; border-bottom: 1px solid var(--line); color: #5e6259; font-size: 12px; }
+    .property-description { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; white-space: pre-line; }
     .price-row { display: flex; align-items: end; justify-content: space-between; gap: 8px; padding-top: 15px; }
     .price { font: 600 21px "Cormorant Garamond", serif; letter-spacing: 0; }
     .price small { display: block; margin-bottom: 4px; color: var(--muted); font: 500 10px "DM Sans", sans-serif; letter-spacing: 0; }
@@ -594,12 +595,26 @@
 
         const price = Number(property.preco);
         const area = Number(property.area_m2);
-        const bedrooms = Number(property.quartos);
-        const parking = Number(property.vagas);
-        if (![price, area, bedrooms, parking].every(Number.isFinite)) {
+        const bedrooms = property.quartos === null || property.quartos === undefined || property.quartos === ""
+          ? null
+          : Number(property.quartos);
+        const parking = property.vagas === null || property.vagas === undefined || property.vagas === ""
+          ? null
+          : Number(property.vagas);
+        if (
+          ![price, area].every(Number.isFinite) ||
+          (bedrooms !== null && !Number.isFinite(bedrooms)) ||
+          (parking !== null && !Number.isFinite(parking))
+        ) {
           throw new Error("Um anúncio contém informações numéricas inválidas.");
         }
         const tag = String(property.etiqueta || "").trim() || "Disponível";
+        const description = String(property.descricao || "").trim();
+        const features = [
+          `<span>⌂ ${numberFormat.format(area)} m²</span>`,
+          bedrooms === null ? "" : `<span>▤ ${numberFormat.format(bedrooms)} quartos</span>`,
+          parking === null ? "" : `<span>▱ ${numberFormat.format(parking)} vagas</span>`
+        ].filter(Boolean).join("");
         const galleryImages = imageURLs.map((imageURL, index) =>
           `<img class="gallery-image${index === 0 ? " active" : ""}" src="${escapeHTML(imageURL.href)}" alt="${escapeHTML(title)} — foto ${index + 1}" loading="lazy">`
         ).join("");
@@ -617,7 +632,8 @@
           <div class="property-info">
             <h3>${escapeHTML(title)}</h3>
             <p class="location">${escapeHTML(neighborhood)} · ${escapeHTML(city)}, ${escapeHTML(state)}</p>
-            <div class="features"><span>⌂ ${numberFormat.format(area)} m²</span><span>▤ ${numberFormat.format(bedrooms)} quartos</span><span>▱ ${numberFormat.format(parking)} vagas</span></div>
+            <div class="features">${features}</div>
+            ${description ? `<p class="property-description">${escapeHTML(description)}</p>` : ""}
             <div class="price-row"><span class="price"><small>A partir de</small>${currency.format(price)}</span><a class="details-link" href="${whatsappHref(title)}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
           </div>
         </article>`;
@@ -637,7 +653,7 @@
       try {
         const { data, error } = await supabaseClient
           .from("imoveis_publicos")
-          .select("id, titulo, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, etiqueta")
+          .select("id, titulo, bairro, cidade, estado, preco, area_m2, quartos, vagas, imagem_url, etiqueta, descricao")
           .order("created_at", { ascending: false });
         if (error) throw error;
         const photosByProperty = await loadPropertyPhotos(data);
